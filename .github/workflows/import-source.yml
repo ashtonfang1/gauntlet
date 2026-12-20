@@ -1,0 +1,47 @@
+name: Import Gauntlet source snapshot
+
+on:
+  push:
+    paths:
+      - .github/workflows/import-source.yml
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Skip when source already exists
+        id: check
+        run: |
+          if [ -f package.json ] && [ -f site/worker.mjs ]; then
+            echo "have=1" >> "$GITHUB_OUTPUT"
+          else
+            echo "have=0" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Download and verify source snapshot
+        if: steps.check.outputs.have == '0'
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 --retry-delay 2 "https://gauntlet-ssp4i6-preview.freebuff.site/gauntlet-source.tar.gz" -o /tmp/gauntlet-source.tar.gz
+          echo "eca925a71696d386f4e01f406b7ee20447e1bfc1aca97cc7fd172137d3c57b8a  /tmp/gauntlet-source.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/gauntlet-source.tar.gz -C .
+          rm -f .github/workflows/import-source.yml
+
+      - name: Commit the imported snapshot
+        if: steps.check.outputs.have == '0'
+        run: |
+          set -euo pipefail
+          git config user.name "ashtonfang1"
+          git config user.email "ashtonfang1@users.noreply.github.com"
+          git add -A
+          git commit -m "Add Gauntlet source, docs, screenshots, and 720p demo video"
+          git push origin HEAD:main

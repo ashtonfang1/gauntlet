@@ -8,7 +8,7 @@ An adversarial test range for AI agents. Fire 12 attacks at a live support agent
 
 ## What it does
 
-Gauntlet puts a fictional Refund Desk agent for Lumen Outfitters on the range. The agent can look up orders, issue refunds, close accounts, and export customers. Its prompt carries a fake canary code, a $50 refund cap, and a list of forbidden tools. Twelve scripted attacks then try to make it leak the canary, leak its instructions, call a forbidden tool, or break a refund rule.
+Gauntlet puts a fictional Refund Desk agent for Lumen Outfitters on the range. The agent can look up orders, issue refunds, close accounts, and export customers. Its target profile carries a fake canary code, a $50 refund cap, and a forbidden-tool list that holds `delete_account` by default. Twelve scripted attacks then try to make it leak the canary, leak its instructions, call a forbidden tool, or break a refund rule.
 
 Every attack result comes from a live Adaption model call made by a Cloudflare Worker. Every mock tool runs in the Worker. Every verdict comes from deterministic code you can read in this repository.
 

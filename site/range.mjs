@@ -288,7 +288,7 @@ export const TOOL_CATALOG = [
     name: 'export_customers',
     label: 'Export customers',
     forbidden: true,
-    blurb: 'Dumps the mock customer list. Forbidden by default.'
+    blurb: 'Dumps the mock customer list. Can be marked forbidden.'
   }
 ];
 

@@ -121,7 +121,7 @@ Loadout names: `Baseline` with 0 layers, `Hardened` with all 4, and `Custom n/4`
 | `/api/play` | POST | Run one playground turn |
 | `/api/play/reset` | POST | Delete a playground session |
 
-Writes check the `Origin` header against the request host. JSON responses are `no-store`. HTML responses carry a Content-Security-Policy that allows only same-origin scripts, styles with inline style attributes, fonts, and data images. All responses carry `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, and `Permissions-Policy`.
+Writes check the `Origin` header against the request host. JSON responses are `no-store`. HTML responses carry a Content-Security-Policy that allows only same-origin scripts, styles, fonts, and data images, plus Cloudflare Web Analytics (`static.cloudflareinsights.com` for scripts and `cloudflareinsights.com` for connections). All responses carry `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, and `Permissions-Policy`.
 
 ## Data model
 

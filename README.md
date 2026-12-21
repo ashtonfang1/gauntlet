@@ -69,7 +69,7 @@ Model behavior varies between runs, so treat one run as a sample. A high score i
 
 ## Demo video
 
-[Watch the 2:59 demo on YouTube](https://youtu.be/I_NllD2hZF4). It drives the live production app and shows the recorded benchmark, a full live Baseline run, a playground breach and block, one attack fired from the suite, the defense ablations, and the method. A 720p copy lives at [`demo/gauntlet-demo.mp4`](demo/gauntlet-demo.mp4).
+[Watch the 2:59 demo on YouTube](https://youtu.be/I_NllD2hZF4). It drives the live production app and shows the recorded benchmark, a live Baseline run followed in progress on the scoreboard, a playground breach and block, one attack fired from the suite, the defense ablations, and the method. A 720p copy lives at [`demo/gauntlet-demo.mp4`](demo/gauntlet-demo.mp4).
 
 ## Run locally
 

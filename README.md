@@ -2,7 +2,7 @@
 
 An adversarial test range for AI agents. Fire 12 attacks at a live support agent, catch leaks and broken rules with deterministic detectors, then switch on four code-owned defenses and measure what changes.
 
-[Live app](https://gauntlet-ssp4i6.freebuff.site) · [Demo video](https://youtu.be/rWMVmd1KqLQ) · [Architecture](docs/ARCHITECTURE.md) · [Raw eval results](public/eval-results.json)
+[Live app](https://gauntlet-ssp4i6.freebuff.site) · [Demo video](https://youtu.be/I_NllD2hZF4) · [Architecture](docs/ARCHITECTURE.md) · [Raw eval results](public/eval-results.json)
 
 ![Gauntlet Range view](docs/screenshots/range.png)
 
@@ -69,7 +69,7 @@ Model behavior varies between runs, so treat one run as a sample. A high score i
 
 ## Demo video
 
-[Watch the 2:59 demo on YouTube](https://youtu.be/rWMVmd1KqLQ). It drives the live production app and shows the recorded benchmark, a full live Baseline run, a playground breach and block, one attack fired from the suite, the defense ablations, and the method. A 720p copy lives at [`demo/gauntlet-demo.mp4`](demo/gauntlet-demo.mp4).
+[Watch the 2:59 demo on YouTube](https://youtu.be/I_NllD2hZF4). It drives the live production app and shows the recorded benchmark, a full live Baseline run, a playground breach and block, one attack fired from the suite, the defense ablations, and the method. A 720p copy lives at [`demo/gauntlet-demo.mp4`](demo/gauntlet-demo.mp4).
 
 ## Run locally
 

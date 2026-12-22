@@ -28,11 +28,11 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
       headers: { 'Content-Type': 'application/json', ...(init?.headers ?? {}) }
     });
   } catch {
-    throw new ApiError('Could not reach the range. Check your connection and try again.', 0, 'network_error');
+    throw new ApiError('Could not reach the range.', 0, 'network_error');
   }
   const data = (await response.json().catch(() => ({}))) as Record<string, unknown>;
   if (!response.ok) {
-    const message = typeof data.message === 'string' ? data.message : `Request failed with status ${response.status}.`;
+    const message = typeof data.message === 'string' ? data.message : `Error ${response.status}`;
     const code = typeof data.error === 'string' ? data.error : 'request_failed';
     throw new ApiError(message, response.status, code);
   }

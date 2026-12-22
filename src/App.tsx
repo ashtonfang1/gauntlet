@@ -40,7 +40,7 @@ export function App() {
         (current) => current ?? cleanProfile(loadStored<Profile>(PROFILE_KEY, rangeData.defaultProfile), rangeData)
       );
     } catch (error: unknown) {
-      setLoadError(error instanceof Error ? error.message : 'The range did not answer.');
+      setLoadError(error instanceof Error ? error.message : 'No answer.');
     } finally {
       setLoading(false);
     }
@@ -79,14 +79,14 @@ export function App() {
           main?.scrollIntoView({ block: 'start' });
         }}
       >
-        Skip to content
+        Skip to range
       </button>
       <Header route={route} navigate={navigate} theme={theme} setTheme={setTheme} />
       <main id="main" className="shell main-content" tabIndex={-1}>
         {loading ? (
           <div className="loading-state" role="status" aria-live="polite">
             <RadarMark className="loading-mark" />
-            <p className="loading-text">Loading the range</p>
+            <p className="loading-text">Loading</p>
             <div className="skeleton skeleton-hero" />
             <div className="skeleton-grid">
               <div className="skeleton" />
@@ -97,8 +97,8 @@ export function App() {
           </div>
         ) : loadError || !meta || !profile ? (
           <div className="empty-state empty-error" role="alert">
-            <h1>The range did not load.</h1>
-            <p>{loadError ?? 'The server did not return the range data. Try again in a moment.'}</p>
+            <h1>Range did not load</h1>
+            <p>{loadError ?? 'Unknown error'}</p>
             <button type="button" className="btn btn-primary" onClick={() => void load()}>
               Try again
             </button>
@@ -159,7 +159,7 @@ export function App() {
               GitHub
             </a>
             <a href="/eval-results.json" target="_blank" rel="noreferrer">
-              eval-results.json
+              Raw results
             </a>
           </nav>
         </div>

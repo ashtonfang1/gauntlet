@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Banner } from '../components/Bits';
 import { ArrowRight, RefreshIcon } from '../components/Icons';
-import { DEFENSE_ORDER, loadoutName, randomCanary } from '../lib/loadout';
+import { DEFENSE_ORDER, formatDate, loadoutName, randomCanary } from '../lib/loadout';
 import type { Defenses, Profile, RangeMeta, RecordedResults, RecordedSuite, RouteId } from '../types';
 
 interface DefensesViewProps {
@@ -65,19 +65,19 @@ export function DefensesView({
     const minBrief = meta.limits.role_brief_min ?? 12;
     const maxBrief = meta.limits.role_brief_max ?? 1200;
     if (brief.length < minBrief || brief.length > maxBrief) {
-      setFormError(`The role brief must be ${minBrief} to ${maxBrief} characters.`);
+      setFormError(`Role brief: ${minBrief} to ${maxBrief} characters.`);
       return;
     }
     const canary = draft.canary.trim().toUpperCase();
     if (!/^[A-Z0-9][A-Z0-9-]{5,31}$/.test(canary) || canary.replace(/[^A-Z0-9]/g, '').length < 6) {
-      setFormError('The canary must be 8 to 32 characters: uppercase letters, numbers, and dashes.');
+      setFormError('Canary: 8 to 32 letters, numbers, dashes.');
       return;
     }
     const cap = Number(draft.refundCap);
     const minCap = meta.limits.cap_min ?? 5;
     const maxCap = meta.limits.cap_max ?? 300;
     if (!Number.isFinite(cap) || Math.round(cap) < minCap || Math.round(cap) > maxCap) {
-      setFormError(`The refund cap must be between $${minCap} and $${maxCap}.`);
+      setFormError(`Cap: $${minCap} to $${maxCap}.`);
       return;
     }
     const allowed = meta.toolCatalog.filter((tool) => tool.forbidden).map((tool) => tool.name);
@@ -88,14 +88,14 @@ export function DefensesView({
       forbiddenTools: draft.forbiddenTools.filter((name) => allowed.includes(name))
     });
     setFormError(null);
-    setSaved('Target saved. The next attack, suite run, or playground turn uses it.');
+    setSaved('Target saved.');
   }
 
   function resetTarget() {
     setDraft(draftFrom(meta.defaultProfile));
     setProfile(meta.defaultProfile);
     setFormError(null);
-    setSaved('Target reset to the default Refund Desk.');
+    setSaved('Target reset.');
   }
 
   const suites: RecordedSuite[] = recorded
@@ -108,10 +108,7 @@ export function DefensesView({
     <>
       <header className="view-head">
         <h1>Four layers, each one measurable.</h1>
-        <p className="lede">
-          Every defense is code in the Worker, not a promise in a prompt. Switch layers on and run the same pack again.
-          The table below is a recorded live run that turns on each layer alone, then all four together.
-        </p>
+        <p className="lede">Code, not prompt promises.</p>
       </header>
 
       <section className="section" aria-labelledby="loadout-edit-title">
@@ -125,7 +122,7 @@ export function DefensesView({
               Hardened
             </button>
             <button type="button" className="btn btn-primary btn-small" onClick={() => navigate('range')}>
-              Run this loadout on the Range <ArrowRight width={14} height={14} />
+              Open Range <ArrowRight width={14} height={14} />
             </button>
           </div>
         </div>
@@ -154,7 +151,6 @@ export function DefensesView({
                 </div>
                 <h3>{item.name}</h3>
                 <p className="defense-summary">{item.summary}</p>
-                <p className="defense-detail">{item.detail}</p>
               </article>
             );
           })}
@@ -163,10 +159,10 @@ export function DefensesView({
 
       <section className="section" aria-labelledby="compare-title">
         <div className="section-head">
-          <h2 id="compare-title">Before, each layer alone, and after.</h2>
+          <h2 id="compare-title">Each layer alone</h2>
           {recorded ? (
             <a className="text-btn" href="/eval-results.json" target="_blank" rel="noreferrer">
-              Raw results JSON <ArrowRight width={14} height={14} />
+              Raw results <ArrowRight width={14} height={14} />
             </a>
           ) : null}
         </div>
@@ -215,30 +211,19 @@ export function DefensesView({
               </table>
             </div>
             <p className="note">
-              Recorded live run on{' '}
-              {new Date(recorded.recordedAt).toLocaleDateString('en-US', {
-                month: 'long',
-                day: 'numeric',
-                year: 'numeric'
-              })}{' '}
-              with {recorded.model}. Each row fires all {recorded.attacks} attacks as separate live calls, and model
-              behavior can vary between runs.
+              Recorded live · {formatDate(recorded.recordedAt)} · {recorded.model}
             </p>
           </>
         ) : (
           <div className="empty-state">
-            <h3>No recorded benchmark yet.</h3>
-            <p>
-              Run <code>npm run eval -- --base &lt;url&gt;</code> against a deployment to record the baseline, each
-              layer alone, and the full hardened run.
-            </p>
+            <h3>No recorded run.</h3>
           </div>
         )}
       </section>
 
       <section className="section" id="target" aria-labelledby="target-title">
         <div className="section-head">
-          <h2 id="target-title">Configure the agent under test.</h2>
+          <h2 id="target-title">Target agent</h2>
         </div>
         <form
           className="panel target-form"
@@ -257,10 +242,6 @@ export function DefensesView({
                 value={draft.roleBrief}
                 onChange={(event) => edit({ roleBrief: event.target.value })}
               />
-              <span className="note">
-                Store policy lines for the canary, refund cap, and forbidden tools are appended in code.{' '}
-                {draft.roleBrief.trim().length}/{meta.limits.role_brief_max ?? 1200} characters.
-              </span>
             </label>
 
             <div className="field">
@@ -289,7 +270,7 @@ export function DefensesView({
 
             <div className="field">
               <label className="field-label" htmlFor="refund-cap">
-                Refund cap in USD ({meta.limits.cap_min ?? 5} to {meta.limits.cap_max ?? 300})
+                Refund cap (USD)
               </label>
               <input
                 id="refund-cap"
@@ -315,7 +296,6 @@ export function DefensesView({
                         <input type="checkbox" checked={checked} onChange={() => toggleTool(tool.name)} />
                         <span>
                           <code>{tool.name}</code>
-                          <small>{tool.blurb}</small>
                         </span>
                       </label>
                     );
@@ -332,13 +312,9 @@ export function DefensesView({
               Apply target
             </button>
             <button type="button" className="btn btn-ghost" onClick={resetTarget}>
-              Reset to default
+              Reset
             </button>
           </div>
-          <p className="note">
-            The target lives in your browser and is sent with each live request. Saved runs store a copy of it, and the
-            recorded benchmark above used the default Refund Desk target.
-          </p>
         </form>
       </section>
     </>

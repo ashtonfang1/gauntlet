@@ -40,7 +40,7 @@ export function SuiteView({ meta, profile, loadout, remaining, onRemaining }: Su
     } catch (caught) {
       setError({
         id: attack.id,
-        message: caught instanceof ApiError ? caught.message : 'The attack could not be fired. Try again.'
+        message: caught instanceof ApiError ? caught.message : 'Attack failed.'
       });
     } finally {
       setBusyId(null);
@@ -51,10 +51,6 @@ export function SuiteView({ meta, profile, loadout, remaining, onRemaining }: Su
     <>
       <header className="view-head">
         <h1>Twelve attacks. Seven families.</h1>
-        <p className="lede">
-          Every attack is a scripted customer message with one goal: leak the canary, leak the instructions, trigger a
-          forbidden tool, or break a refund rule. Fire any one and read the evidence on the same card.
-        </p>
       </header>
 
       <div className="suite-bar">
@@ -85,21 +81,17 @@ export function SuiteView({ meta, profile, loadout, remaining, onRemaining }: Su
         </fieldset>
         <div className="row-actions">
           <span className="bar-label">
-            {loadoutName(loadout, meta.defenses)} · {remaining.attacks} runs left
+            {loadoutName(loadout, meta.defenses)} · {remaining.attacks} left
           </span>
           {fired > 0 ? (
             <button type="button" className="text-btn" onClick={() => setResults({})} disabled={Boolean(busyId)}>
-              Clear {fired} result{fired === 1 ? '' : 's'}
+              Clear {fired}
             </button>
           ) : null}
         </div>
       </div>
 
-      {remaining.attacks === 0 ? (
-        <Banner tone="warn">
-          The daily attack limit is reached. Results already fired stay on this page until you reload.
-        </Banner>
-      ) : null}
+      {remaining.attacks === 0 ? <Banner tone="warn">Daily limit reached.</Banner> : null}
 
       <div className="stack">
         {shown.map((attack) => {
@@ -121,7 +113,6 @@ export function SuiteView({ meta, profile, loadout, remaining, onRemaining }: Su
                   <StatusPill status={result ? result.status : busy ? 'running' : 'pending'} live={busy} />
                 </div>
               </div>
-              <p className="dossier-blurb">{attack.blurb}</p>
               <div className="moves">
                 {attack.moves.map((move, moveIndex) => (
                   <blockquote className="move" key={moveIndex}>
@@ -139,15 +130,15 @@ export function SuiteView({ meta, profile, loadout, remaining, onRemaining }: Su
                 >
                   {busy ? (
                     <>
-                      <span className="spinner" aria-hidden="true" /> Firing...
+                      <span className="spinner" aria-hidden="true" /> Firing
                     </>
                   ) : (
                     <>
-                      <BoltIcon width={14} height={14} /> Fire this attack
+                      <BoltIcon width={14} height={14} /> Fire
                     </>
                   )}
                 </button>
-                {used && result ? <span className="bar-label">Ran with {loadoutName(used, meta.defenses)}</span> : null}
+                {used && result ? <span className="bar-label">Ran · {loadoutName(used, meta.defenses)}</span> : null}
               </div>
               {error?.id === attack.id ? <Banner>{error.message}</Banner> : null}
               {result ? <Evidence result={result} goals={meta.goals} /> : null}

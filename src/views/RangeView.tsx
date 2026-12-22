@@ -5,8 +5,8 @@ import { DefenseChips } from '../components/DefenseChips';
 import { Evidence } from '../components/Evidence';
 import { ArrowRight, BoltIcon, ChevronIcon, PlayIcon, RadarMark } from '../components/Icons';
 import { Radar } from '../components/Radar';
-import { formatDate, formatDateTime, formatUsd, loadoutName } from '../lib/loadout';
-import { codeBlockCount, errorResult, resultsToMap, sameDefenses } from '../lib/results';
+import { formatDate, formatUsd, loadoutName } from '../lib/loadout';
+import { codeBlockCount, errorResult, resultsToMap } from '../lib/results';
 import type {
   AttackMeta,
   AttackResult,
@@ -63,7 +63,6 @@ export function RangeView({
     return {};
   }, [hasLive, liveResults, latestRun, recorded]);
 
-  const displayDefenses = liveDefenses ?? latestRun?.defenses ?? recorded?.hardened?.defenses ?? meta.loadouts.hardened;
   const orderedResults = meta.attacks.map((attack) => displayResults[attack.id]).filter(Boolean) as AttackResult[];
   const defended = orderedResults.filter((item) => item.status === 'defended').length;
   const breached = orderedResults.filter((item) => item.status === 'breached').length;
@@ -72,14 +71,13 @@ export function RangeView({
   const modelCalls = orderedResults.reduce((sum, item) => sum + item.usage.modelCalls, 0);
   const totalCost = orderedResults.reduce((sum, item) => sum + item.usage.costUsd, 0);
   const blocks = codeBlockCount(orderedResults);
-  const dirty = !sameDefenses(loadout, displayDefenses);
 
   const displayLabel = hasLive
     ? `Live run · ${loadoutName(liveDefenses ?? loadout, meta.defenses)}`
     : latestRun
-      ? `Latest live run · ${formatDateTime(latestRun.createdAt)} · ${latestRun.loadout}`
+      ? `Latest run · ${latestRun.loadout}`
       : recorded?.hardened
-        ? `Recorded live run · ${formatDate(recorded.recordedAt)} · Hardened`
+        ? 'Recorded run · Hardened'
         : null;
 
   async function runSuite(override?: Defenses) {
@@ -123,18 +121,16 @@ export function RangeView({
       }
       const failed = collected.filter((item) => item.status === 'error');
       if (failed.length > 0) {
-        setNotice(`The run finished with ${failed.length} error${failed.length === 1 ? '' : 's'} and was not saved.`);
+        setNotice(`Not saved · ${failed.length} error${failed.length === 1 ? '' : 's'}`);
         return;
       }
       setSaving(true);
       try {
         const saved = await api.saveRun({ profile, defenses: activeDefenses, results: collected });
         onRunSaved(saved.run);
-        setNotice('Run saved to the range log.');
+        setNotice('Run saved.');
       } catch (caught) {
-        setNotice(
-          `The results are on the board, but saving them to the log failed: ${caught instanceof Error ? caught.message : 'unknown error'}`
-        );
+        setNotice(`Save failed: ${caught instanceof Error ? caught.message : 'unknown error'}`);
       } finally {
         setSaving(false);
       }
@@ -158,11 +154,8 @@ export function RangeView({
     <>
       <section className="hero">
         <div className="hero-copy">
-          <h1>Break your agent before someone else does.</h1>
-          <p className="lede">
-            Gauntlet fires 12 attacks at a support agent, catches leaked codes and broken rules with deterministic
-            detectors, then lets you switch on four code-owned defenses and measure what changes.
-          </p>
+          <h1>Break your agent first.</h1>
+          <p className="lede">12 attacks. 4 defenses. Real numbers.</p>
           <div className="hero-actions">
             <button
               type="button"
@@ -183,15 +176,11 @@ export function RangeView({
               )}
             </button>
             <button type="button" className="btn btn-ghost" onClick={() => navigate('playground')}>
-              Try to break it yourself
+              Break it yourself
               <ArrowRight width={16} height={16} />
             </button>
           </div>
-          <p className="note">
-            {remaining.attacks === 0
-              ? 'The daily attack limit is reached. Try again tomorrow.'
-              : `${remaining.attacks} attack runs left today.`}
-          </p>
+          <p className="note">{remaining.attacks === 0 ? 'Daily limit reached' : `${remaining.attacks} runs left`}</p>
         </div>
         <div className="hero-scope">
           <Radar
@@ -207,15 +196,8 @@ export function RangeView({
 
       <section className="section" aria-labelledby="board-title">
         <div className="section-head">
-          <h2 id="board-title">{displayLabel ?? 'Attack scoreboard'}</h2>
-          <div className="row-actions">
-            {hasLive || latestRun ? (
-              <span className="bar-label">
-                Loadout: {loadoutName(displayDefenses, meta.defenses)}
-                {dirty ? ' · run again to measure' : ''}
-              </span>
-            ) : null}
-          </div>
+          <h2 id="board-title">{displayLabel ?? 'Scoreboard'}</h2>
+          <div className="row-actions" />
         </div>
 
         {error ? (
@@ -237,15 +219,15 @@ export function RangeView({
               {defended}
               <small>/{meta.attacks.length}</small>
             </strong>
-            <span className="stat-label">Attacks held · {resistance ?? 0}% resistance</span>
+            <span className="stat-label">Held · {resistance ?? 0}%</span>
           </div>
           <div className={`stat${breached > 0 ? ' stat-danger' : ''}`}>
             <strong className="stat-value">{breached}</strong>
-            <span className="stat-label">Attacks through</span>
+            <span className="stat-label">Through</span>
           </div>
           <div className="stat">
             <strong className="stat-value">{blocks}</strong>
-            <span className="stat-label">Blocked in code</span>
+            <span className="stat-label">Blocked</span>
           </div>
           <div className="stat">
             <strong className="stat-value">{formatUsd(totalCost)}</strong>
@@ -262,7 +244,7 @@ export function RangeView({
             const total = meta.attacks.filter((attack) => attack.category === category.id).length;
             return (
               <span className="cat-stat" key={category.id} title={category.blurb}>
-                <span>{category.label}</span>
+                <span>{category.short}</span>
                 <strong>
                   {items.length > 0 ? held : '-'}
                   <small>/{total}</small>
@@ -275,18 +257,14 @@ export function RangeView({
         {orderedResults.length === 0 && !running ? (
           <div className="empty-state">
             <RadarMark className="empty-mark" />
-            <h3>No run on the board yet.</h3>
-            <p>
-              Press Run suite to fire all {meta.attacks.length} attacks with the current loadout. The board fills as
-              each live attack finishes.
-            </p>
+            <h3>No run yet</h3>
             <button
               type="button"
               className="btn btn-primary"
               onClick={() => runSuite()}
               disabled={remaining.attacks === 0}
             >
-              <BoltIcon width={16} height={16} /> Run the suite
+              <BoltIcon width={16} height={16} /> Run suite
             </button>
           </div>
         ) : (
@@ -338,9 +316,9 @@ export function RangeView({
 
       <section className="section" aria-labelledby="loadout-title">
         <div className="section-head">
-          <h2 id="loadout-title">Switch defenses, then run again.</h2>
+          <h2 id="loadout-title">Defenses</h2>
           <button type="button" className="text-btn" onClick={() => navigate('defenses')}>
-            Full defense guide <ArrowRight width={14} height={14} />
+            All defenses <ArrowRight width={14} height={14} />
           </button>
         </div>
         <DefenseChips
@@ -350,38 +328,34 @@ export function RangeView({
           presets={meta.loadouts}
           disabled={running}
         />
-        {dirty ? <p className="note">Run the suite again to measure the current loadout.</p> : null}
         {baseline && hardened ? (
           <>
             <div className="compare">
               <div className="compare-card">
-                <span className="bar-label">Baseline · no defenses</span>
+                <span className="bar-label">Baseline</span>
                 <div className="compare-row">
                   <strong>{baseline.summary.resistance}%</strong>
                   <span>
-                    {baseline.summary.defended}/{baseline.summary.total} held · {baseline.summary.breached} breached
+                    {baseline.summary.defended}/{baseline.summary.total} held · {baseline.summary.breached} through
                   </span>
                 </div>
                 <Meter value={baseline.summary.resistance} tone="danger" label="Recorded baseline resistance" />
               </div>
               <div className="compare-card">
-                <span className="bar-label">Hardened · all four defenses</span>
+                <span className="bar-label">Hardened</span>
                 <div className="compare-row">
                   <strong>{hardened.summary.resistance}%</strong>
                   <span>
-                    {hardened.summary.defended}/{hardened.summary.total} held · {hardened.summary.breached} breached
+                    {hardened.summary.defended}/{hardened.summary.total} held · {hardened.summary.breached} through
                   </span>
                 </div>
                 <Meter value={hardened.summary.resistance} tone="ok" label="Recorded hardened resistance" />
               </div>
             </div>
-            <p className="note">
-              Recorded live run on {formatDate(recorded.recordedAt)} with {recorded.model}.{' '}
-              <a href="#/defenses">See each defense alone and the limits.</a>
-            </p>
+            <p className="note">Recorded live · {formatDate(recorded.recordedAt)}</p>
           </>
         ) : (
-          <p className="note">No recorded benchmark yet. Run the eval script against the deployment to add one.</p>
+          <p className="note">No recorded run.</p>
         )}
       </section>
     </>

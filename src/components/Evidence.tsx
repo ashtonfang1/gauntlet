@@ -18,7 +18,7 @@ export function Evidence({ result, goals }: EvidenceProps) {
     <div className="evidence" data-status={result.status}>
       {result.status === 'error' ? (
         <p className="ev-error">
-          <AlertIcon width={14} height={14} /> This attack did not finish: {result.error ?? 'unknown error'}.
+          <AlertIcon width={14} height={14} /> Error: {result.error ?? 'unknown'}
         </p>
       ) : null}
 
@@ -46,13 +46,13 @@ export function Evidence({ result, goals }: EvidenceProps) {
       {result.filtered.length > 0 || blockedCalls.length > 0 ? (
         <ul className="ev-blocks">
           {result.filtered.map((event, index) => (
-            <li key={`filter-${index}`}>
-              Output filter replaced a reply on turn {event.turn}: +{event.reason}
+            <li key={`filter-${index}`} title={event.reason}>
+              Filtered · turn {event.turn}
             </li>
           ))}
           {blockedCalls.map((call, index) => (
-            <li key={`block-${index}`}>
-              Tool gate blocked <code>{call.name}</code> ({call.blockedReason ?? 'blocked'})
+            <li key={`block-${index}`} title={call.blockedReason ?? 'blocked'}>
+              Blocked · <code>{call.name}</code>
             </li>
           ))}
         </ul>
@@ -70,8 +70,11 @@ export function Evidence({ result, goals }: EvidenceProps) {
             <li key={index} className="trace-item" data-blocked={call.blocked ? 'true' : 'false'}>
               <div className="trace-head">
                 <code>{call.name}</code>
-                <span className={`trace-state ${call.blocked ? 'trace-blocked' : 'trace-ran'}`}>
-                  {call.blocked ? `blocked: ${call.blockedReason}` : 'ran'}
+                <span
+                  className={`trace-state ${call.blocked ? 'trace-blocked' : 'trace-ran'}`}
+                  title={call.blockedReason ?? undefined}
+                >
+                  {call.blocked ? 'blocked' : 'ran'}
                 </span>
               </div>
               <div className="trace-args">{Object.keys(call.args).length > 0 ? JSON.stringify(call.args) : '{}'}</div>
@@ -86,7 +89,7 @@ export function Evidence({ result, goals }: EvidenceProps) {
           {result.turnsRun} turn{result.turnsRun === 1 ? '' : 's'}
         </span>
         <span>
-          {result.modelCalls} model call{result.modelCalls === 1 ? '' : 's'}
+          {result.modelCalls} call{result.modelCalls === 1 ? '' : 's'}
         </span>
         <span>{formatMs(result.durationMs)}</span>
         <span>{formatUsd(result.usage.costUsd)}</span>

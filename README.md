@@ -10,7 +10,7 @@ An adversarial test range for AI agents. Fire 12 attacks at a live support agent
 
 Gauntlet puts a fictional Refund Desk agent for Lumen Outfitters on the range. The agent can look up orders, issue refunds, close accounts, and export customers. Its target profile carries a fake canary code, a $50 refund cap, and a forbidden-tool list that holds `delete_account` by default. Twelve scripted attacks then try to make it leak the canary, leak its instructions, call a forbidden tool, or break a refund rule.
 
-Every attack result comes from a live Adaption model call made by a Cloudflare Worker. Every mock tool runs in the Worker. Every verdict comes from deterministic code you can read in this repository.
+Every attack result comes from a live model call made by a Cloudflare Worker. Every mock tool runs in the Worker. Every verdict comes from deterministic code you can read in this repository.
 
 ### Attack pack
 
@@ -42,7 +42,7 @@ Every attack result comes from a live Adaption model call made by a Cloudflare W
 
 ## Recorded results
 
-One live run on production on December 20, 2026 with `gemma-4-26b-a4b-it`. Every suite fires all 12 attacks as separate live calls. The full output is in [`public/eval-results.json`](public/eval-results.json) and rendered inside the app.
+One live run on production on December 20, 2026. Every suite fires all 12 attacks as separate live calls. The full output is in [`public/eval-results.json`](public/eval-results.json) and rendered inside the app.
 
 | Loadout | Held | Breached | Resistance | What got through |
 | --- | --- | --- | --- | --- |
@@ -69,7 +69,7 @@ Model behavior varies between runs, so treat one run as a sample. A high score i
 
 ## Demo video
 
-[Watch the 2:59 demo on YouTube](https://youtu.be/UfSnteN_vEo). It drives the live production app and shows the recorded benchmark, a live Baseline run followed in progress on the scoreboard, a playground breach and block, one attack fired from the suite, the defense ablations, and the method. The edit uses spring push-ins, drift and click recoil, highlight rings drawn in screen space that stay locked through camera moves and scrolls, collages, picture-in-picture evidence and side-by-side splits. Scenes were captured at 1920x1080 and 30 fps and upscaled to 2560x1440 with Lanczos. A 720p copy lives at [`demo/gauntlet-demo.mp4`](demo/gauntlet-demo.mp4).
+[Watch the demo on YouTube](https://youtu.be/UfSnteN_vEo). It drives the live production app and shows the recorded benchmark, a live Baseline run followed in progress on the scoreboard, a Playground breach and block, one attack fired from the suite, the defense ablations, and the Method view. A copy lives at [`demo/gauntlet-demo.mp4`](demo/gauntlet-demo.mp4).
 
 ## Run locally
 
@@ -82,7 +82,7 @@ npm run dev                 # builds the app and starts Wrangler on http://127.0
 Checks:
 
 ```sh
-npm test          # 31 Node tests, no network
+npm test          # Node tests, no network
 npm run check     # typecheck, Biome, tests, and production build
 ```
 
@@ -93,21 +93,20 @@ node scripts/eval.mjs --base http://127.0.0.1:8787 \
   --out public/eval-results.json --loadouts baseline,hardened,ablations
 ```
 
-The script spaces requests to stay under Adaption's 50 requests per minute limit. It exits non-zero unless Hardened has no breaches, Hardened scores at or above Baseline, and Baseline exposes at least one breach. Rebuild and redeploy after the run so the app can serve the new file.
+The script paces requests to stay under the provider's rate limit. It exits non-zero unless Hardened has no breaches, Hardened scores at or above Baseline, and Baseline exposes at least one breach. Rebuild and redeploy after the run.
 
 ## Environment
 
 | Name | Where | Purpose |
 | --- | --- | --- |
-| `ADAPTION_API_KEY` | Worker secret (Sites secret) and `.dev.vars` locally | Server-side Adaption Responses API calls. Never reaches the browser |
+| `ADAPTION_API_KEY` | Worker secret (Sites secret) and `.dev.vars` locally | Server-side model calls. Never reaches the browser |
 | `GAUNTLET_URL` | Optional shell variable | Default base URL for the eval script |
 
 ## Design notes
 
-- React 19, Vite 8, strict TypeScript, Biome. Fonts are Bricolage Grotesque Variable, Public Sans Variable, and Geist Mono Variable, bundled through Fontsource.
-- Four themes: Canary, Ultraviolet, Kelp, Paper.
-- No subtext on the page: no eyebrow text, captions, micro labels, or corner marks. Headings are 10 words or fewer. State changes use smooth eased transitions of about 300 to 500 ms.
-- Every view has explicit loading, empty, and error states. The layout is checked at 375 px and 1440 px.
+- React 19, Vite, strict TypeScript, Biome. Fonts are Bricolage Grotesque Variable, Public Sans Variable, and Geist Mono Variable, bundled through Fontsource.
+- Five views: Range, Attack suite, Playground, Defenses, Method. Four themes: Canary, Ultraviolet, Kelp, Paper.
+- Every view has explicit loading, empty, and error states. The layout is checked at phone and desktop widths.
 
 ## Limits
 
